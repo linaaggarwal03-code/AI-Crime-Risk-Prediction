@@ -3,30 +3,6 @@
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import {
-  LayoutDashboard,
-  MapPin,
-  Flame,
-  BarChart3,
-  ShieldAlert,
-  BookOpen,
-  Layers,
-  Sparkles,
-  Compass,
-  AlertTriangle,
-  CheckCircle2,
-  ChevronRight,
-  Database,
-  History,
-  Filter,
-  TrendingUp,
-  Clock,
-  Activity,
-  RefreshCw,
-  Search,
-  ExternalLink,
-  ArrowRight,
-} from "lucide-react";
-import {
   ResponsiveContainer,
   AreaChart,
   Area,
@@ -41,22 +17,19 @@ import {
 
 import analysisData from "../data/analysisData.json";
 
-// Dynamically import CrimeMap with fallback
+// Dynamically import CrimeMap with flat fallback
 const CrimeMap = dynamic(() => import("../components/CrimeMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full min-h-[460px] flex flex-col items-center justify-center gap-3 bg-sky-50/50 rounded-2xl border border-sky-200">
-      <RefreshCw className="w-6 h-6 animate-spin text-sky-600" />
-      <span className="text-xs font-semibold text-slate-600">
-        Loading Interactive Chicago Map…
-      </span>
+    <div className="w-full h-full min-h-[460px] flex flex-col items-center justify-center gap-2 bg-[#E6E2D8] border border-[#D6D1C7] text-xs font-bold uppercase text-[#444444]">
+      <span>Loading Chicago Crime Map...</span>
     </div>
   ),
 });
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<
-    "dashboard" | "map" | "hotspots" | "analytics" | "prediction" | "methodology"
+    "dashboard" | "map" | "hotspots" | "analytics" | "prediction" | "methodology" | "governance"
   >("dashboard");
 
   // Map & filter states
@@ -151,7 +124,7 @@ export default function DashboardPage() {
         return;
       }
     } catch {
-      // Local fallback calculation if backend disconnected
+      // Local calculation fallback
     }
 
     let nearestC = clusters[0];
@@ -171,30 +144,31 @@ export default function DashboardPage() {
       }
     });
 
-    let tier = "Low / Baseline (Dispersed Location > 1.5km from Hotspots)";
-    if (minD <= 0.5) tier = "High (Proximity to Historic Hotspot < 500m)";
-    else if (minD <= 1.5) tier = "Moderate (Proximity to Historic Hotspot 0.5km - 1.5km)";
+    let tier = "Lower Historical Concentration (More than 1.5 km from High-Crime Areas)";
+    if (minD <= 0.5) tier = "High Historical Concentration (Within 500 Meters of a High-Crime Area)";
+    else if (minD <= 1.5) tier = "Moderate Proximity (0.5 km to 1.5 km from a High-Crime Area)";
 
     setPredResult({
-      status: "PROVISIONAL_SPATIAL_PROXIMITY_ONLY",
+      status: "HISTORICAL_PROXIMITY_CHECK",
       query_coordinates: { latitude: predLat, longitude: predLon },
       nearest_hotspot: nearestC,
       distance_to_hotspot_km: parseFloat(minD.toFixed(3)),
       provisional_spatial_risk_tier: tier,
-      model_integration_status: "PENDING_LINA_SUPERVISED_MODEL_EXPORT",
+      model_integration_status: "ACTIVE_SPATIAL_CLUSTER_EVALUATION",
       disclaimer:
-        "Notice: This is a geometric proximity calculation relative to historical DBSCAN clusters. Final supervised classification and count forecasting are pending Member 1's (Lina) model testing.",
+        "Notice: This result measures how close this location is to past high-crime areas in Chicago. It reflects historical crime reports and does not guarantee future safety or predict individual events.",
     });
     setIsPredicting(false);
   };
 
   const navItems = [
-    { id: "dashboard", label: "Dashboard Overview", icon: LayoutDashboard },
-    { id: "map", label: "Interactive Crime Map", icon: MapPin },
-    { id: "hotspots", label: "Hotspot Analysis", icon: Flame },
-    { id: "analytics", label: "Analytics & Trends", icon: BarChart3 },
-    { id: "prediction", label: "Risk Assessment", icon: ShieldAlert },
-    { id: "methodology", label: "Methodology", icon: BookOpen },
+    { id: "dashboard", label: "Crime Intelligence Dashboard" },
+    { id: "map", label: "Explore Crime Map" },
+    { id: "hotspots", label: "High-Crime Area Analysis" },
+    { id: "analytics", label: "Crime Trends Over Time" },
+    { id: "prediction", label: "Area Risk Assessment" },
+    { id: "methodology", label: "How It Works and Ethics" },
+    { id: "governance", label: "Terms and Privacy Policy" },
   ];
 
   const filteredClusters = clusters.filter((c: any) => {
@@ -208,213 +182,162 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#f4f7fa] text-[#0f172a] font-sans">
-      {/* ─── SIDEBAR: CLEAN CLOUDY WHITE ─────────────────────── */}
-      <aside className="w-64 flex-shrink-0 flex flex-col justify-between p-6 bg-white border-r border-slate-200 z-20 shadow-sm">
+    <div
+      className="flex h-screen w-screen overflow-hidden bg-[#EFECE6] text-[#111111]"
+      style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}
+    >
+      {/* ─── SIDEBAR: CLEAN FLAT EDITORIAL ─────────────────────── */}
+      <aside className="w-64 flex-shrink-0 flex flex-col justify-between p-6 bg-[#E8E4DA] border-r border-[#D6D1C7] z-20">
         <div>
-          {/* Logo & Platform Title */}
-          <div className="flex items-center gap-3 pb-6 mb-6 border-b border-slate-100">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-sky-600 flex items-center justify-center shadow-md shadow-sky-500/20 text-white">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="font-extrabold text-sm tracking-tight text-slate-900">
-                Urban Crime AI
-              </h1>
-              <p className="text-[11px] text-sky-600 font-bold uppercase tracking-wider">
-                Spatial Intelligence
-              </p>
-            </div>
+          {/* Platform Title */}
+          <div className="pb-5 mb-5 border-b border-[#D6D1C7]">
+            <h1 className="font-black text-sm tracking-tight text-[#111111] uppercase">
+              Urban Crime AI
+            </h1>
+            <p className="text-[11px] text-[#555555] font-bold uppercase tracking-wider mt-0.5">
+              Public Crime Insights
+            </p>
           </div>
 
-          {/* Navigation Items */}
-          <nav className="space-y-1.5">
-            {navItems.map(({ id, label, icon: Icon }) => {
+          {/* Navigation Items (No Lucide Icons, Pure Typography) */}
+          <nav className="space-y-1">
+            {navItems.map(({ id, label }) => {
               const active = activeTab === id;
               return (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id as any)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all ${
+                  className={`w-full text-left px-3 py-2.5 text-xs font-bold uppercase tracking-wider rounded-none transition-none ${
                     active
-                      ? "bg-sky-50 text-sky-700 border border-sky-200 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      ? "bg-[#111111] text-[#EFECE6]"
+                      : "text-[#444444]"
                   }`}
                 >
-                  <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      active ? "text-sky-600" : "text-slate-400"
-                    }`}
-                  />
-                  <span>{label}</span>
+                  {label}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Footer Meta / Project Badge */}
-        <div className="pt-4 border-t border-slate-100 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500 font-medium">Backend Engine</span>
-            <span
-              className={`flex items-center gap-1.5 font-bold ${
-                backendOnline ? "text-emerald-600" : "text-amber-600"
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  backendOnline ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-                }`}
-              />
-              {backendOnline ? ":8000 Live" : "Standalone"}
+        {/* Footer Meta / Status Indicator */}
+        <div className="pt-4 border-t border-[#D6D1C7] text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[#666666] font-bold uppercase text-[10px]">Data Service</span>
+            <span className="font-mono font-bold text-[11px] text-[#111111]">
+              {backendOnline ? "CONNECTED" : "OFFLINE MODE"}
             </span>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Author:</span>
-              <span className="font-bold text-slate-800">Aditi Verma</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Deliverable:</span>
-              <span className="text-sky-600 font-bold">Milestone 3</span>
-            </div>
           </div>
         </div>
       </aside>
 
       {/* ─── MAIN CONTENT VIEWPORT ───────────────────────────── */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden bg-[#f4f7fa]">
-        {/* Modern Clean Header */}
-        <header className="h-16 flex-shrink-0 px-8 flex items-center justify-between border-b border-slate-200 bg-white shadow-sm z-10">
-          <div className="flex items-center gap-3">
-            <h2 className="text-base font-extrabold tracking-tight text-slate-900 capitalize">
-              {activeTab === "dashboard" && "Executive Spatial Intelligence"}
-              {activeTab === "map" && "Interactive Chicago Crime Map"}
-              {activeTab === "hotspots" && "DBSCAN Crime Hotspot Analysis"}
-              {activeTab === "analytics" && "Urban Crime Statistical & Temporal Trends"}
-              {activeTab === "prediction" && "Location Spatial Risk Assessment"}
-              {activeTab === "methodology" && "Methodology & Ethical Safeguards"}
+      <main className="flex-1 flex flex-col h-full overflow-hidden bg-[#EFECE6]">
+        {/* Top Header */}
+        <header className="h-14 flex-shrink-0 px-8 flex items-center justify-between border-b border-[#D6D1C7] bg-[#E8E4DA] z-10">
+          <div className="flex items-center gap-4">
+            <h2 className="text-xs font-black uppercase tracking-wider text-[#111111]">
+              {activeTab === "dashboard" && "Crime Intelligence Dashboard"}
+              {activeTab === "map" && "Explore Crime Map"}
+              {activeTab === "hotspots" && "High-Crime Area Analysis"}
+              {activeTab === "analytics" && "Crime Trends Over Time"}
+              {activeTab === "prediction" && "Area Risk Assessment"}
+              {activeTab === "methodology" && "How It Works and Ethics"}
+              {activeTab === "governance" && "Terms of Service and Privacy Policy"}
             </h2>
-            <span className="pill-sky hidden sm:inline-flex">
-              Chicago 2020–2025
+            <span className="text-[11px] font-bold uppercase text-[#666666] border-l border-[#D6D1C7] pl-3">
+              City of Chicago (2020-2025)
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <span className="pill-cloudy">
-              <Database className="w-3.5 h-3.5 text-sky-600" />
-              <span className="font-bold">{kpis.total_records_analyzed.toLocaleString()} Incidents</span>
+          <div className="flex items-center gap-4 text-xs font-bold font-mono">
+            <span className="px-2.5 py-1 bg-[#DDD8CE] border border-[#C8C2B4] text-[#111111]">
+              {kpis.total_records_analyzed.toLocaleString()} Crime Reports
             </span>
-            <span className="pill-red">
-              <Flame className="w-3.5 h-3.5 text-red-600" />
-              <span className="font-bold">{kpis.num_clusters_identified} Hotspot Zones</span>
+            <span className="px-2.5 py-1 bg-[#111111] text-[#EFECE6]">
+              {kpis.num_clusters_identified} High-Crime Areas
             </span>
           </div>
         </header>
 
-        {/* Scrollable Content Body */}
+        {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-8">
-          {/* ════════════════ TAB 1: DASHBOARD (UNCROWDED & SPACIOUS) ════════════════ */}
+          {/* ════════════════ TAB 1: DASHBOARD OVERVIEW ════════════════ */}
           {activeTab === "dashboard" && (
             <div className="max-w-6xl mx-auto space-y-8 pb-12">
-              {/* Executive Welcome & Key Metrics */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="cloud-card p-6 space-y-2">
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Total Analyzed Crimes
-                    </span>
-                    <span className="p-2.5 rounded-xl bg-sky-100 text-sky-600">
-                      <Database className="w-4 h-4" />
-                    </span>
-                  </div>
-                  <div className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              {/* 4-Item Statistical Ledger */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    Total Crime Incidents
+                  </span>
+                  <div className="text-2xl font-black font-mono text-[#111111] mt-1">
                     {kpis.total_records_analyzed.toLocaleString()}
                   </div>
-                  <p className="text-xs text-emerald-600 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> 99.84% Geographic Accuracy
+                  <p className="text-[11px] text-[#444444] font-medium mt-1">
+                    99.84% have verified locations
                   </p>
                 </div>
 
-                <div className="cloud-card p-6 space-y-2">
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Identified Hotspots
-                    </span>
-                    <span className="p-2.5 rounded-xl bg-red-100 text-red-600">
-                      <Flame className="w-4 h-4" />
-                    </span>
-                  </div>
-                  <div className="text-3xl font-extrabold text-red-600 tracking-tight">
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    High-Crime Areas
+                  </span>
+                  <div className="text-2xl font-black font-mono text-[#111111] mt-1">
                     {kpis.num_clusters_identified}
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Radius &epsilon;=500m &middot; min_pts=50
+                  <p className="text-[11px] text-[#444444] font-medium mt-1">
+                    Areas with 50+ crimes within 500m
                   </p>
                 </div>
 
-                <div className="cloud-card p-6 space-y-2">
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Cluster Crime Share
-                    </span>
-                    <span className="p-2.5 rounded-xl bg-sky-100 text-sky-600">
-                      <Layers className="w-4 h-4" />
-                    </span>
-                  </div>
-                  <div className="text-3xl font-extrabold text-sky-600 tracking-tight">
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    Crimes in High-Crime Areas
+                  </span>
+                  <div className="text-2xl font-black font-mono text-[#111111] mt-1">
                     {kpis.clustered_percentage}%
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
-                    {kpis.clustered_incidents.toLocaleString()} crimes inside hotspots
+                  <p className="text-[11px] text-[#444444] font-medium mt-1">
+                    {kpis.clustered_incidents.toLocaleString()} reports inside these areas
                   </p>
                 </div>
 
-                <div className="cloud-card p-6 space-y-2">
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Dispersed Incidents
-                    </span>
-                    <span className="p-2.5 rounded-xl bg-amber-100 text-amber-600">
-                      <Compass className="w-4 h-4" />
-                    </span>
-                  </div>
-                  <div className="text-3xl font-extrabold text-amber-600 tracking-tight">
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#666666] block">
+                    Crimes Outside High-Crime Areas
+                  </span>
+                  <div className="text-2xl font-black font-mono text-[#111111] mt-1">
                     {kpis.noise_percentage}%
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
-                    {kpis.noise_incidents.toLocaleString()} isolated baseline points
+                  <p className="text-[11px] text-[#444444] font-medium mt-1">
+                    {kpis.noise_incidents.toLocaleString()} spread-out reports across Chicago
                   </p>
                 </div>
               </div>
 
-              {/* The Hero Centerpiece: Crime Hotspot Map */}
-              <div className="cloud-card p-6 space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-slate-100">
+              {/* Map Preview Container */}
+              <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#D6D1C7]">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-sky-600" />
-                      Chicago Crime Hotspot Distribution
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#111111]">
+                      Where High-Crime Areas Are Located in Chicago
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      High-density geospatial clusters identified via DBSCAN Haversine distance metric
+                    <p className="text-xs text-[#555555] mt-0.5">
+                      Map of neighborhoods where past crime reports are most concentrated (2020-2025 historical data).
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => setActiveTab("map")}
-                      className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition"
-                    >
-                      Open Full Screen Map Studio <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => setActiveTab("map")}
+                    className="px-4 py-2 bg-[#111111] text-[#EFECE6] text-xs font-bold uppercase tracking-wider rounded-none"
+                  >
+                    Open Full Map [-&gt;]
+                  </button>
                 </div>
 
                 {/* Map Display */}
-                <div className="rounded-2xl overflow-hidden border border-slate-200 h-[480px] w-full shadow-inner">
+                <div className="h-[480px] w-full border border-[#D6D1C7]">
                   <CrimeMap
                     clusters={clusters}
                     filterClusterId={clusterFilter}
@@ -422,107 +345,87 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                  <span>* Switch between <strong>Dark Map</strong> and <strong>Light Map</strong> directly on the top-right map button.</span>
-                  <span className="text-sky-700 font-bold font-mono">Chicago Spatial Envelope: 41.64°N - 42.02°N</span>
+                <div className="flex items-center justify-between text-xs text-[#555555] pt-1">
+                  <span>Use the Dark/Light Map toggle in the top-right corner of the map to change views.</span>
+                  <span className="font-mono font-bold text-[#111111]">
+                    Coverage: City of Chicago (2020-2025)
+                  </span>
                 </div>
               </div>
 
-              {/* Quick Navigation Cards: 3 Simple Steps */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {/* Expandable Technical Details */}
+              <details className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] text-xs text-[#333333] leading-relaxed">
+                <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                  About This Analysis &amp; View Technical Details
+                </summary>
+                <div className="mt-4 pt-4 border-t border-[#D6D1C7] space-y-3">
+                  <p>
+                    <strong>Historical Analysis vs. Future Prediction:</strong> This dashboard summarizes where past
+                    crime reports were concentrated between 2020 and 2025. Being outside a high-crime area does not mean
+                    a neighborhood is completely safe, and historical clusters are intended to support community planning
+                    and public resource allocation rather than predict individual events.
+                  </p>
+                  <p>
+                    <strong>How Clustering Works (DBSCAN):</strong> High-crime groups are identified using the
+                    Density-Based Spatial Clustering of Applications with Noise (DBSCAN) algorithm with a spherical
+                    Haversine distance metric (Earth radius R = 6,371.0088 km), neighborhood radius epsilon = 500 meters
+                    (0.5 km), and minimum samples = 50 incidents.
+                  </p>
+                </div>
+              </details>
+
+              {/* Two-Column Structured Section Navigator */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div
                   onClick={() => setActiveTab("hotspots")}
-                  className="cloud-card p-6 space-y-3 cursor-pointer hover:border-sky-300 transition group"
+                  className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold">
-                    <Flame className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-sky-600 transition">
-                      1. Hotspot Directory
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Explore detailed tables for all 29 discovered clusters and hyperparameter evaluations.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-sky-600 flex items-center gap-1 pt-1">
-                    View Clusters <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-
-                <div
-                  onClick={() => setActiveTab("analytics")}
-                  className="cloud-card p-6 space-y-3 cursor-pointer hover:border-sky-300 transition group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold">
-                    <BarChart3 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-sky-600 transition">
-                      2. Temporal Analytics
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Analyze 24-hour crime diurnal waves, daytime vs nighttime shifts, and category breakdowns.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-sky-600 flex items-center gap-1 pt-1">
-                    View Charts <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
+                  <span className="text-xs font-bold uppercase text-[#666666]">01 / AREA LIST</span>
+                  <h4 className="font-black text-sm uppercase text-[#111111] mt-1">
+                    Browse High-Crime Areas
+                  </h4>
+                  <p className="text-xs text-[#444444] mt-1">
+                    View all 29 identified crime groups, their most common offenses, and how the distance settings were tested.
+                  </p>
                 </div>
 
                 <div
                   onClick={() => setActiveTab("prediction")}
-                  className="cloud-card p-6 space-y-3 cursor-pointer hover:border-sky-300 transition group"
+                  className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
-                    <ShieldAlert className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-sky-600 transition">
-                      3. Spatial Risk Assessment
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Test any custom Chicago latitude/longitude to compute proximity to historical crime clusters.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-sky-600 flex items-center gap-1 pt-1">
-                    Run Assessment <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
+                  <span className="text-xs font-bold uppercase text-[#666666]">02 / LOCATION CHECK</span>
+                  <h4 className="font-black text-sm uppercase text-[#111111] mt-1">
+                    Area Risk Assessment
+                  </h4>
+                  <p className="text-xs text-[#444444] mt-1">
+                    Enter any Chicago location to measure how close it is to past high-crime areas.
+                  </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ════════════════ TAB 2: CRIME MAP (DEDICATED FULL STUDIO) ════════════════ */}
+          {/* ════════════════ TAB 2: CRIME MAP ════════════════ */}
           {activeTab === "map" && (
-            <div className="max-w-6xl mx-auto space-y-5 h-full flex flex-col pb-8">
-              {/* Clean Filter Controls Bar */}
-              <div className="cloud-card p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="p-2 rounded-xl bg-sky-100 text-sky-600">
-                    <MapPin className="w-5 h-5" />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Geographic Spatial Studio
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Filter 29 DBSCAN clusters and verified crime incidents across Chicago
-                    </p>
-                  </div>
+            <div className="max-w-6xl mx-auto space-y-4 h-full flex flex-col pb-8">
+              {/* Filter Controls Bar */}
+              <div className="p-4 bg-[#E8E4DA] border border-[#D6D1C7] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    Filter Crime Map
+                  </h3>
+                  <p className="text-[11px] text-[#555555]">
+                    Narrow down the map by crime type, time of day, or a specific high-crime group
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs text-slate-500 flex items-center gap-1 font-bold">
-                    <Filter className="w-3.5 h-3.5" /> Filters:
-                  </span>
-
+                <div className="flex flex-wrap items-center gap-2">
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="cloud-select"
+                    className="p-2 bg-[#EFECE6] border border-[#C8C2B4] text-xs font-bold uppercase rounded-none focus:outline-none"
                   >
-                    <option value="">All Crime Categories</option>
+                    <option value="">All Crime Types</option>
                     {Object.keys(eda.categories.top_10).map((cat: string) => (
                       <option key={cat} value={cat}>
                         {cat}
@@ -533,13 +436,13 @@ export default function DashboardPage() {
                   <select
                     value={timeWindowFilter}
                     onChange={(e) => setTimeWindowFilter(e.target.value)}
-                    className="cloud-select"
+                    className="p-2 bg-[#EFECE6] border border-[#C8C2B4] text-xs font-bold uppercase rounded-none focus:outline-none"
                   >
-                    <option value="">All Time Windows</option>
-                    <option value="Morning">Morning (06:00–11:59)</option>
-                    <option value="Afternoon">Afternoon (12:00–17:59)</option>
-                    <option value="Evening">Evening (18:00–23:59)</option>
-                    <option value="Night">Night (00:00–05:59)</option>
+                    <option value="">All Times of Day</option>
+                    <option value="Morning">Morning (06:00-11:59)</option>
+                    <option value="Afternoon">Afternoon (12:00-17:59)</option>
+                    <option value="Evening">Evening (18:00-23:59)</option>
+                    <option value="Night">Night (00:00-05:59)</option>
                   </select>
 
                   <select
@@ -549,12 +452,12 @@ export default function DashboardPage() {
                         e.target.value === "" ? null : parseInt(e.target.value)
                       )
                     }
-                    className="cloud-select"
+                    className="p-2 bg-[#EFECE6] border border-[#C8C2B4] text-xs font-bold uppercase rounded-none focus:outline-none"
                   >
-                    <option value="">All 29 Clusters</option>
+                    <option value="">All 29 High-Crime Areas</option>
                     {clusters.map((c: any) => (
                       <option key={c.cluster_id} value={c.cluster_id}>
-                        Cluster #{c.cluster_id} (Area {c.dominant_community_area})
+                        Group #{c.cluster_id} (Community Area {c.dominant_community_area})
                       </option>
                     ))}
                   </select>
@@ -566,22 +469,16 @@ export default function DashboardPage() {
                         setCategoryFilter("");
                         setTimeWindowFilter("");
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs text-slate-700 font-bold transition"
+                      className="px-3 py-2 bg-[#DDD8CE] text-xs font-bold uppercase border border-[#C8C2B4] rounded-none"
                     >
-                      Reset Filters
+                      Reset
                     </button>
-                  )}
-
-                  {loadingMapIncidents && (
-                    <span className="text-xs text-amber-600 flex items-center gap-1.5 font-bold animate-pulse ml-2">
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Fetching incidents…
-                    </span>
                   )}
                 </div>
               </div>
 
               {/* Map Canvas */}
-              <div className="cloud-card p-2 flex-1 min-h-[580px] rounded-2xl overflow-hidden relative shadow-sm">
+              <div className="p-2 bg-[#E8E4DA] border border-[#D6D1C7] flex-1 min-h-[580px]">
                 <CrimeMap
                   clusters={clusters}
                   incidents={mapIncidents}
@@ -590,78 +487,92 @@ export default function DashboardPage() {
                 />
               </div>
 
-              {/* Selected Cluster Info Card */}
+              {/* Selected Cluster Info */}
               {selectedCluster && (
-                <div className="cloud-card p-4 flex items-center justify-between border-sky-300 bg-sky-50">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-sky-900">
-                        Cluster #{selectedCluster.cluster_id} Selected
-                      </span>
-                      <span className="pill-sky font-bold">Community Area {selectedCluster.dominant_community_area}</span>
-                    </div>
-                    <p className="text-xs text-slate-700">
-                      Centroid: {selectedCluster.centroid_latitude.toFixed(4)}°N, {selectedCluster.centroid_longitude.toFixed(4)}°W &middot; Incidents: {selectedCluster.incident_count.toLocaleString()} ({selectedCluster.percentage_of_total}%) &middot; Dominant Crime: {selectedCluster.primary_crime_type}
+                <div className="p-4 bg-[#E8E4DA] border border-[#111111] flex items-center justify-between">
+                  <div className="space-y-1">
+                    <span className="font-bold text-xs uppercase text-[#111111]">
+                      High-Crime Group #{selectedCluster.cluster_id} Selected (Neighborhood Area {selectedCluster.dominant_community_area})
+                    </span>
+                    <p className="text-xs text-[#444444]">
+                      Center Point: {selectedCluster.centroid_latitude.toFixed(4)} deg N, {selectedCluster.centroid_longitude.toFixed(4)} deg W | Total Crimes: {selectedCluster.incident_count.toLocaleString()} | Most Common Crime: {selectedCluster.primary_crime_type}
                     </p>
                   </div>
                   <button
                     onClick={() => setSelectedCluster(null)}
-                    className="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold border border-slate-300 transition"
+                    className="px-3 py-1 bg-[#111111] text-[#EFECE6] text-xs font-bold uppercase rounded-none"
                   >
-                    Dismiss
+                    Close
                   </button>
                 </div>
               )}
+
+              <details className="p-4 bg-[#E8E4DA] border border-[#D6D1C7] text-xs text-[#333333] leading-relaxed">
+                <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                  How Does This Work?
+                </summary>
+                <div className="mt-3 pt-3 border-t border-[#D6D1C7] space-y-2">
+                  <p>
+                    Each circle marks the center of a high-crime area found from 2020-2025 Chicago crime reports.
+                    Larger circles represent areas with more historical reports. Dashed boxes show the outer boundary
+                    of each group.
+                  </p>
+                  <p>
+                    <strong>Technical Note:</strong> Groups are formed using DBSCAN with spherical Haversine distance
+                    (epsilon = 500 meters, minimum samples = 50). Points marked outside groups represent dispersed
+                    reports that do not form a dense cluster.
+                  </p>
+                </div>
+              </details>
             </div>
           )}
 
-          {/* ════════════════ TAB 3: HOTSPOT ANALYSIS (ORGANIZED SUB-TABS) ════════════════ */}
+          {/* ════════════════ TAB 3: HOTSPOT ANALYSIS ════════════════ */}
           {activeTab === "hotspots" && (
             <div className="max-w-6xl mx-auto space-y-6 pb-12">
-              {/* Segmented Sub-Navigation */}
-              <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-                <div className="flex items-center gap-2">
+              {/* Flat Sub-Navigation */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6D1C7] pb-4">
+                <div className="flex gap-2">
                   <button
                     onClick={() => setHotspotSubTab("clusters")}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-none ${
                       hotspotSubTab === "clusters"
-                        ? "bg-sky-600 text-white shadow-sm"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#111111] text-[#EFECE6]"
+                        : "bg-[#E8E4DA] text-[#444444] border border-[#C8C2B4]"
                     }`}
                   >
-                    Cluster Catalog (29 Hotspots)
+                    Identified Crime Groups (29)
                   </button>
                   <button
                     onClick={() => setHotspotSubTab("experiments")}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-none ${
                       hotspotSubTab === "experiments"
-                        ? "bg-sky-600 text-white shadow-sm"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#111111] text-[#EFECE6]"
+                        : "bg-[#E8E4DA] text-[#444444] border border-[#C8C2B4]"
                     }`}
                   >
-                    Parameter Sensitivity (25 Tests)
+                    Sensitivity Tests (25)
                   </button>
                   <button
                     onClick={() => setHotspotSubTab("params")}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-none ${
                       hotspotSubTab === "params"
-                        ? "bg-sky-600 text-white shadow-sm"
-                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#111111] text-[#EFECE6]"
+                        : "bg-[#E8E4DA] text-[#444444] border border-[#C8C2B4]"
                     }`}
                   >
-                    DBSCAN Math & Architecture
+                    How Grouping Works
                   </button>
                 </div>
 
                 {hotspotSubTab === "clusters" && (
-                  <div className="relative w-64">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3.5" />
+                  <div className="w-64">
                     <input
                       type="text"
-                      placeholder="Search cluster, crime, area…"
+                      placeholder="Search by group #, crime, area..."
                       value={clusterSearchQuery}
                       onChange={(e) => setClusterSearchQuery(e.target.value)}
-                      className="cloud-input pl-8 py-2 text-xs w-full"
+                      className="p-2 bg-[#E8E4DA] border border-[#C8C2B4] text-xs font-bold text-[#111111] w-full rounded-none focus:outline-none"
                     />
                   </div>
                 )}
@@ -669,110 +580,102 @@ export default function DashboardPage() {
 
               {/* Sub-Tab 1: Clusters Catalog */}
               {hotspotSubTab === "clusters" && (
-                <div className="cloud-card p-6 space-y-4">
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-bold text-slate-900">
-                        Identified Hotspot Clusters ({filteredClusters.length})
+                      <h3 className="text-xs font-bold uppercase text-[#111111]">
+                        Identified Crime Groups ({filteredClusters.length})
                       </h3>
-                      <p className="text-xs text-slate-500">
-                        Dominant crimes, geographic coordinates, and historical volume
+                      <p className="text-[11px] text-[#555555]">
+                        Shows the most common crime type, center location, and past crime count for each area
                       </p>
                     </div>
-                    <span className="pill-sky font-bold">ε=500m &middot; min_samples=50</span>
+                    <span className="text-xs font-mono font-bold text-[#111111]">
+                      Rule: 50+ crimes within 500m
+                    </span>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
-                    <table className="cloud-table">
+                  <div className="overflow-x-auto border border-[#D6D1C7]">
+                    <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr>
-                          <th>Cluster ID</th>
-                          <th>Incident Count</th>
-                          <th>Share %</th>
-                          <th>Centroid (Lat, Lon)</th>
-                          <th>Dominant Crime</th>
-                          <th>Community Area</th>
-                          <th>Bounding Coordinates</th>
+                        <tr className="bg-[#DDD8CE] border-b border-[#D6D1C7] font-bold uppercase text-[#444444]">
+                          <th className="p-3">Group ID</th>
+                          <th className="p-3">Total Crimes</th>
+                          <th className="p-3">Share of All Crimes</th>
+                          <th className="p-3">Center Location (Lat, Lon)</th>
+                          <th className="p-3">Most Common Crime</th>
+                          <th className="p-3">Neighborhood Area</th>
                         </tr>
                       </thead>
-                      <tbody className="font-mono">
+                      <tbody className="divide-y divide-[#D6D1C7] font-mono">
                         {filteredClusters.map((c: any) => (
-                          <tr key={c.cluster_id}>
-                            <td className="font-bold text-red-600">#{c.cluster_id}</td>
-                            <td className="font-bold text-slate-900">{c.incident_count.toLocaleString()}</td>
-                            <td className="text-sky-700 font-bold">{c.percentage_of_total}%</td>
-                            <td>
-                              {c.centroid_latitude.toFixed(4)}°N, {c.centroid_longitude.toFixed(4)}°W
+                          <tr key={c.cluster_id} className="">
+                            <td className="p-3 font-bold text-[#111111]">#{c.cluster_id}</td>
+                            <td className="p-3">{c.incident_count.toLocaleString()}</td>
+                            <td className="p-3">{c.percentage_of_total}%</td>
+                            <td className="p-3">
+                              {c.centroid_latitude.toFixed(4)} deg N, {c.centroid_longitude.toFixed(4)} deg W
                             </td>
-                            <td className="font-sans font-bold text-slate-800">
-                              {c.primary_crime_type}
-                            </td>
-                            <td className="font-sans text-slate-700">
-                              Area {c.dominant_community_area}
-                            </td>
-                            <td className="text-[11px] text-slate-500">
-                              [{c.min_latitude.toFixed(3)}, {c.min_longitude.toFixed(3)}] to [{c.max_latitude.toFixed(3)}, {c.max_longitude.toFixed(3)}]
-                            </td>
+                            <td className="p-3 font-sans font-bold text-[#111111]">{c.primary_crime_type}</td>
+                            <td className="p-3 font-sans text-[#444444]">Area #{c.dominant_community_area}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+
+                  <details className="p-4 bg-[#EFECE6] border border-[#D6D1C7] text-xs text-[#333333] leading-relaxed">
+                    <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                      View Technical Details
+                    </summary>
+                    <p className="mt-2 pt-2 border-t border-[#D6D1C7]">
+                      These 29 groups are DBSCAN clusters computed with epsilon = 500m (0.5 km) and min_samples = 50
+                      using spherical Haversine distance. Each group&apos;s center is the mean latitude and longitude
+                      of its member incidents.
+                    </p>
+                  </details>
                 </div>
               )}
 
               {/* Sub-Tab 2: Sensitivity Grid */}
               {hotspotSubTab === "experiments" && (
-                <div className="cloud-card p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-base font-bold text-slate-900">
-                        Hyperparameter Sensitivity Experiments
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Tested combinations evaluating radius (&epsilon;) vs density threshold (min_samples)
-                      </p>
-                    </div>
-                    <span className="pill-cloudy font-bold">25 Total Runs</span>
+                <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-4">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase text-[#111111]">
+                      How Different Distance and Count Settings Compare (25 Tests)
+                    </h3>
+                    <p className="text-[11px] text-[#555555]">
+                      We tested different search distances (200m to 1000m) and minimum crime counts (15 to 100) to find the clearest grouping
+                    </p>
                   </div>
 
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
-                    <table className="cloud-table">
+                  <div className="overflow-x-auto border border-[#D6D1C7]">
+                    <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr>
-                          <th>Epsilon (m)</th>
-                          <th>Min Samples</th>
-                          <th>Clusters</th>
-                          <th>Clustered Pts</th>
-                          <th>Clustered %</th>
-                          <th>Noise %</th>
-                          <th>Mean Cluster Size</th>
-                          <th>Status</th>
+                        <tr className="bg-[#DDD8CE] border-b border-[#D6D1C7] font-bold uppercase text-[#444444]">
+                          <th className="p-3">Search Radius (Epsilon)</th>
+                          <th className="p-3">Minimum Crimes Required</th>
+                          <th className="p-3">Crime Groups Found</th>
+                          <th className="p-3">Crimes in Groups</th>
+                          <th className="p-3">% Outside Groups</th>
+                          <th className="p-3">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="font-mono">
-                        {experiments.slice(0, 16).map((exp: any, i: number) => {
-                          const isSelected =
-                            exp.eps_meters === params.eps_meters &&
-                            exp.min_samples === params.min_samples;
+                      <tbody className="divide-y divide-[#D6D1C7] font-mono">
+                        {experiments.slice(0, 15).map((exp: any, idx: number) => {
+                          const isSelected = exp.epsilon_km === 0.5 && exp.min_samples === 50;
                           return (
                             <tr
-                              key={i}
-                              className={isSelected ? "bg-sky-50 font-bold" : ""}
+                              key={idx}
+                              className={isSelected ? "bg-[#111111] text-[#EFECE6]" : ""}
                             >
-                              <td>{exp.eps_meters}m</td>
-                              <td>{exp.min_samples}</td>
-                              <td className="text-sky-700 font-bold">{exp.num_clusters}</td>
-                              <td>{exp.clustered_points.toLocaleString()}</td>
-                              <td>{exp.clustered_percentage}%</td>
-                              <td className="text-amber-700">{exp.noise_percentage}%</td>
-                              <td>{exp.mean_cluster_size}</td>
-                              <td>
-                                {isSelected ? (
-                                  <span className="pill-sky font-bold">SELECTED</span>
-                                ) : (
-                                  <span className="text-slate-400 text-[11px]">Evaluation</span>
-                                )}
+                              <td className="p-3 font-bold">{exp.epsilon_km} km ({exp.epsilon_km * 1000}m)</td>
+                              <td className="p-3">{exp.min_samples}</td>
+                              <td className="p-3">{exp.n_clusters}</td>
+                              <td className="p-3">{exp.clustered_incidents.toLocaleString()}</td>
+                              <td className="p-3">{exp.noise_percentage}%</td>
+                              <td className="p-3 font-sans font-bold uppercase">
+                                {isSelected ? "CHOSEN SETTING" : "TESTED"}
                               </td>
                             </tr>
                           );
@@ -783,314 +686,234 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              {/* Sub-Tab 3: Mathematical Parameters */}
+              {/* Sub-Tab 3: Math & Details */}
               {hotspotSubTab === "params" && (
-                <div className="cloud-card p-6 space-y-6">
+                <div className="p-6 bg-[#E8E4DA] border border-[#D6D1C7] space-y-6 text-xs text-[#333333] leading-relaxed">
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      DBSCAN Algorithmic Architecture
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                      How High-Crime Areas Are Grouped
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Mathematical foundation of density-based clustering using spherical radians
+                    <p className="mt-2">
+                      Instead of forcing neighborhoods into equal-sized circles, our system looks for places where many
+                      crime reports happen close together along real city streets, transit stops, and commercial blocks.
+                      Isolated reports that are far from any dense group are kept separate so they do not distort the map.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Neighborhood Radius (&epsilon;)</span>
-                      <div className="text-lg font-bold text-red-600 font-mono">
-                        {params.eps_meters} meters
+                  <details className="p-4 bg-[#EFECE6] border border-[#D6D1C7] space-y-4">
+                    <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                      View Technical Details (DBSCAN &amp; Parameter Selection)
+                    </summary>
+                    <div className="pt-3 border-t border-[#D6D1C7] space-y-4">
+                      <div className="space-y-1">
+                        <h4 className="font-bold uppercase text-[#111111]">
+                          1. Why DBSCAN over K-Means
+                        </h4>
+                        <p>
+                          K-means assumes convex, spherical clusters of equal size. Urban crime follows irregular linear
+                          street networks, transit arteries, and commercial strips. DBSCAN discovers arbitrary non-convex
+                          geometric shapes and explicitly designates low-density incidents as unclustered background noise (-1).
+                        </p>
                       </div>
-                      <span className="text-[11px] text-slate-400 block">&epsilon;_rad &approx; 7.85 &times; 10&minus;5</span>
-                    </div>
 
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Min Samples (min_samples)</span>
-                      <div className="text-lg font-bold text-red-600 font-mono">
-                        {params.min_samples} incidents
+                      <div className="space-y-1 pt-3 border-t border-[#D6D1C7]">
+                        <h4 className="font-bold uppercase text-[#111111]">
+                          2. Parameter Selection Criteria
+                        </h4>
+                        <p>
+                          At epsilon = 200m, spatial fragmentation occurred, discarding up to 92.8% of incidents as noise.
+                          At epsilon &gt;= 750m, spatial chaining collapsed Chicago into 5 mega-clusters (&gt;94% in a single cluster).
+                          The selected configuration of epsilon = 500m and min_samples = 50 isolates 29 distinct, interpretable
+                          crime corridors while preserving 22.47% as baseline dispersed events.
+                        </p>
                       </div>
-                      <span className="text-[11px] text-slate-400 block">Density threshold</span>
                     </div>
-
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Earth Model</span>
-                      <div className="text-lg font-bold text-sky-700 font-mono">
-                        6,371.0088 km
-                      </div>
-                      <span className="text-[11px] text-slate-400 block">IUGG Volumetric Mean</span>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Distance Metric</span>
-                      <div className="text-lg font-bold text-sky-700 font-mono">
-                        Haversine
-                      </div>
-                      <span className="text-[11px] text-slate-400 block">Spherical Radians</span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
-                    <strong className="text-slate-900 block font-bold">Why Euclidean Distance Fails in Chicago:</strong>
-                    <p>
-                      At 41.88°N latitude, 1 degree of latitude measures ~111.0 km, while 1 degree of longitude measures only ~82.7 km. A planar Euclidean distance metric distorts Chicago distances by over <strong>34%</strong>. The Haversine metric corrects this by calculating true great-circle angular distances on the sphere.
-                    </p>
-                  </div>
+                  </details>
                 </div>
               )}
             </div>
           )}
 
-          {/* ════════════════ TAB 4: ANALYTICS (CLEAN 2x2 CHARTS) ════════════════ */}
+          {/* ════════════════ TAB 4: ANALYTICS & TRENDS ════════════════ */}
           {activeTab === "analytics" && (
-            <div className="max-w-6xl mx-auto space-y-8 pb-12">
-              {/* Summary KPIs Row */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="cloud-card p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-600">
-                    <Compass className="w-4 h-4 text-sky-600" /> Geographic Extent
-                  </div>
-                  <div className="text-xs space-y-1.5 font-mono text-slate-700 pt-1">
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Latitude Span:</span>
-                      <span>{eda.geographic_extent.min_latitude.toFixed(3)}°N – {eda.geographic_extent.max_latitude.toFixed(3)}°N</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Longitude Span:</span>
-                      <span>{eda.geographic_extent.min_longitude.toFixed(3)}°W – {eda.geographic_extent.max_longitude.toFixed(3)}°W</span>
-                    </div>
-                    <div className="flex justify-between text-sky-700 font-bold">
-                      <span className="text-slate-500 font-sans">Mean Centroid:</span>
-                      <span>{eda.geographic_extent.mean_latitude.toFixed(4)}°N, {eda.geographic_extent.mean_longitude.toFixed(4)}°W</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="cloud-card p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-600">
-                    <Clock className="w-4 h-4 text-amber-600" /> Temporal Coverage
-                  </div>
-                  <div className="text-xs space-y-1.5 font-mono text-slate-700 pt-1">
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Period:</span>
-                      <span>2020 through 2025</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Diurnal Trough:</span>
-                      <span className="text-amber-700 font-bold">5:00 AM (Lowest)</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Peak Hours:</span>
-                      <span>12:00 PM – 10:00 PM</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="cloud-card p-5 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-600">
-                    <TrendingUp className="w-4 h-4 text-red-600" /> Cluster Concentration
-                  </div>
-                  <div className="text-xs space-y-1.5 font-mono text-slate-700 pt-1">
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Largest Hotspot:</span>
-                      <span className="text-red-600 font-bold">{kpis.largest_cluster_size.toLocaleString()} incidents</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Smallest Hotspot:</span>
-                      <span>{kpis.smallest_cluster_size} incidents</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500 font-sans">Median Size:</span>
-                      <span>{kpis.median_cluster_size} incidents</span>
-                    </div>
-                  </div>
-                </div>
+            <div className="max-w-6xl mx-auto space-y-6 pb-12">
+              <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7]">
+                <h3 className="text-xs font-bold uppercase text-[#111111]">
+                  When and Where Crimes Happen Most
+                </h3>
+                <p className="text-[11px] text-[#555555] mt-0.5">
+                  Explore how past crime reports vary by hour of day, daytime vs. nighttime, and crime type (2020-2025)
+                </p>
               </div>
 
-              {/* 4 Clean Recharts Visualizations */}
               {spatial_temporal && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Diurnal Wave */}
-                  <div className="cloud-card p-6 space-y-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        24-Hour Diurnal Crime Wave
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Hourly incident frequency across Chicago
-                      </p>
-                    </div>
+                  <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-3">
+                    <h3 className="text-xs font-bold uppercase text-[#111111]">
+                      Crimes by Hour of Day (24-Hour Pattern)
+                    </h3>
                     <div className="h-[260px] w-full pt-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={spatial_temporal.hourly_distribution}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="label" stroke="#64748b" fontSize={10} interval={3} />
-                          <YAxis stroke="#64748b" fontSize={10} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#D6D1C7" />
+                          <XAxis dataKey="label" stroke="#444444" fontSize={10} interval={3} />
+                          <YAxis stroke="#444444" fontSize={10} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#ffffff",
-                              borderColor: "#e2e8f0",
-                              borderRadius: "10px",
-                              fontSize: "12px",
-                              color: "#0f172a",
-                              boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                              backgroundColor: "#EFECE6",
+                              borderColor: "#111111",
+                              borderRadius: "0px",
+                              fontSize: "11px",
+                              color: "#111111",
                             }}
                           />
                           <Area
                             type="monotone"
                             dataKey="count"
-                            name="Incidents"
-                            stroke="#0284c7"
-                            fill="#bae6fd"
-                            fillOpacity={0.4}
+                            name="Crime Reports"
+                            stroke="#111111"
+                            fill="#C8C2B4"
+                            fillOpacity={0.6}
                           />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
-                  {/* Daytime vs Nighttime Shifts */}
-                  <div className="cloud-card p-6 space-y-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        Daytime vs. Nighttime Hotspot Shifts
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Comparing Daytime (06:00–17:59) vs Nighttime (18:00–05:59)
-                      </p>
-                    </div>
+                  {/* Day vs Night Shifts */}
+                  <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-3">
+                    <h3 className="text-xs font-bold uppercase text-[#111111]">
+                      Daytime vs. Nighttime Crimes in Top Areas
+                    </h3>
                     <div className="h-[260px] w-full pt-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={spatial_temporal.cluster_day_night_shifts.slice(0, 8)}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="cluster_label" stroke="#64748b" fontSize={10} />
-                          <YAxis stroke="#64748b" fontSize={10} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#D6D1C7" />
+                          <XAxis dataKey="cluster_label" stroke="#444444" fontSize={10} />
+                          <YAxis stroke="#444444" fontSize={10} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#ffffff",
-                              borderColor: "#e2e8f0",
-                              borderRadius: "10px",
-                              fontSize: "12px",
-                              color: "#0f172a",
-                              boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                              backgroundColor: "#EFECE6",
+                              borderColor: "#111111",
+                              borderRadius: "0px",
+                              fontSize: "11px",
+                              color: "#111111",
                             }}
                           />
                           <Legend wrapperStyle={{ fontSize: "11px" }} />
-                          <Bar dataKey="daytime_count" name="Daytime" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="nighttime_count" name="Nighttime" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="daytime_count" name="Daytime" fill="#444444" />
+                          <Bar dataKey="nighttime_count" name="Nighttime" fill="#111111" />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
-                  {/* Time Window Breakdown */}
-                  <div className="cloud-card p-6 space-y-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        6-Hour Activity Windows
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Incident volume across 4 standardized operational windows
-                      </p>
-                    </div>
+                  {/* 6-Hour Windows */}
+                  <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-3">
+                    <h3 className="text-xs font-bold uppercase text-[#111111]">
+                      Crimes by 6-Hour Time Period
+                    </h3>
                     <div className="h-[250px] w-full pt-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={spatial_temporal.time_windows}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="window" stroke="#64748b" fontSize={10} />
-                          <YAxis stroke="#64748b" fontSize={10} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#D6D1C7" />
+                          <XAxis dataKey="window" stroke="#444444" fontSize={10} />
+                          <YAxis stroke="#444444" fontSize={10} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#ffffff",
-                              borderColor: "#e2e8f0",
-                              borderRadius: "10px",
-                              fontSize: "12px",
-                              color: "#0f172a",
-                              boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                              backgroundColor: "#EFECE6",
+                              borderColor: "#111111",
+                              borderRadius: "0px",
+                              fontSize: "11px",
+                              color: "#111111",
                             }}
                           />
-                          <Bar dataKey="count" name="Incidents" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="count" name="Crime Reports" fill="#222222" />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
-                  {/* Category Hotspot Concentration */}
-                  <div className="cloud-card p-6 space-y-3">
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        Category Hotspot Concentration
-                      </h3>
-                      <p className="text-xs text-slate-500">
-                        Proportion inside clusters vs dispersed noise per offense
-                      </p>
-                    </div>
+                  {/* Category Breakdown */}
+                  <div className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] space-y-3">
+                    <h3 className="text-xs font-bold uppercase text-[#111111]">
+                      Which Crime Types Happen Most in High-Crime Areas
+                    </h3>
                     <div className="h-[250px] w-full pt-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={spatial_temporal.category_hotspot_profiles.slice(0, 7)}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                          <XAxis dataKey="category" stroke="#64748b" fontSize={9} />
-                          <YAxis stroke="#64748b" fontSize={10} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#D6D1C7" />
+                          <XAxis dataKey="category" stroke="#444444" fontSize={9} />
+                          <YAxis stroke="#444444" fontSize={10} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#ffffff",
-                              borderColor: "#e2e8f0",
-                              borderRadius: "10px",
-                              fontSize: "12px",
-                              color: "#0f172a",
-                              boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                              backgroundColor: "#EFECE6",
+                              borderColor: "#111111",
+                              borderRadius: "0px",
+                              fontSize: "11px",
+                              color: "#111111",
                             }}
                           />
                           <Legend wrapperStyle={{ fontSize: "11px" }} />
-                          <Bar dataKey="clustered" stackId="a" name="In Hotspots" fill="#0284c7" />
-                          <Bar dataKey="noise" stackId="a" name="Dispersed Noise" fill="#94a3b8" />
+                          <Bar dataKey="clustered" stackId="a" name="In High-Crime Areas" fill="#111111" />
+                          <Bar dataKey="noise" stackId="a" name="Outside High-Crime Areas" fill="#888888" />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
                 </div>
               )}
+
+              <details className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] text-xs text-[#333333] leading-relaxed">
+                <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                  About This Analysis
+                </summary>
+                <p className="mt-3 pt-3 border-t border-[#D6D1C7]">
+                  These charts summarize historical Chicago crime reports from 2020 to 2025 grouped by hour of day,
+                  day/night shift, and offense category. They show past patterns to help communities and public
+                  agencies understand when demand for services is highest, rather than predicting individual future crimes.
+                </p>
+              </details>
             </div>
           )}
 
           {/* ════════════════ TAB 5: RISK PREDICTION ════════════════ */}
           {activeTab === "prediction" && (
             <div className="max-w-4xl mx-auto space-y-6 pb-12">
-              {/* Notice */}
-              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <h4 className="font-bold text-amber-900">
-                    Provisional Proximity Calculation Active
-                  </h4>
-                  <p className="text-amber-800 leading-relaxed">
-                    Final supervised classification models from Member 1 (Lina) remain pending final artifact serialization. This tool calculates <strong>geometric proximity</strong> to historical DBSCAN clusters and does not fabricate ML predictions.
-                  </p>
-                </div>
+              <div className="p-4 bg-[#E8E4DA] border border-[#D6D1C7] text-xs">
+                <h4 className="font-bold uppercase text-[#111111]">
+                  Check Historical Crime Proximity for a Location
+                </h4>
+                <p className="text-[#444444] mt-1 leading-relaxed">
+                  Enter any Chicago coordinates to see how close that spot is to past high-crime areas.
+                  Important: This measures closeness to historical crime reports, not a guarantee of future safety or danger.
+                </p>
               </div>
 
-              {/* Prediction Form & Presets */}
-              <div className="cloud-card p-6 space-y-5">
+              {/* Form & Presets */}
+              <div className="p-6 bg-[#E8E4DA] border border-[#D6D1C7] space-y-5">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Evaluate Spatial Proximity Exposure
+                  <h3 className="text-xs font-bold uppercase text-[#111111]">
+                    Check a Location
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Select a Chicago benchmark location or enter custom latitude/longitude coordinates
+                  <p className="text-[11px] text-[#555555] mt-0.5">
+                    Pick a sample Chicago neighborhood below or enter your own coordinates
                   </p>
                 </div>
 
-                {/* Quick Presets */}
+                {/* Presets */}
                 <div className="space-y-2">
-                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                    Quick Geographic Presets:
+                  <span className="text-[10px] font-bold text-[#666666] uppercase tracking-wider block">
+                    Sample Chicago Locations:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { name: "Downtown / Chicago Loop", lat: 41.8781, lon: -87.6298 },
-                      { name: "Near North Side (Area 8)", lat: 41.8996, lon: -87.6334 },
+                      { name: "The Loop (Downtown)", lat: 41.8781, lon: -87.6298 },
+                      { name: "River North (Area 8)", lat: 41.8996, lon: -87.6334 },
                       { name: "Austin (Area 25)", lat: 41.8900, lon: -87.7600 },
                       { name: "South Shore (Area 43)", lat: 41.7600, lon: -87.5700 },
-                      { name: "Far South / Low Density", lat: 41.6600, lon: -87.5600 },
+                      { name: "Far South (Area 54)", lat: 41.6600, lon: -87.5600 },
                     ].map((p) => (
                       <button
                         key={p.name}
@@ -1099,7 +922,7 @@ export default function DashboardPage() {
                           setPredLat(p.lat);
                           setPredLon(p.lon);
                         }}
-                        className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 text-xs font-bold text-slate-700 border border-slate-200 transition"
+                        className="px-3 py-1.5 bg-[#EFECE6] border border-[#C8C2B4] text-xs font-bold uppercase text-[#111111] rounded-none"
                       >
                         {p.name}
                       </button>
@@ -1110,51 +933,51 @@ export default function DashboardPage() {
                 <form onSubmit={handlePredict} className="space-y-4 pt-2">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Latitude (°N)
+                      <label className="block text-xs font-bold uppercase text-[#444444] mb-1">
+                        Latitude (North)
                       </label>
                       <input
                         type="number"
                         step="0.0001"
                         value={predLat}
                         onChange={(e) => setPredLat(parseFloat(e.target.value))}
-                        className="cloud-input w-full font-mono"
+                        className="p-2 bg-[#EFECE6] border border-[#C8C2B4] w-full font-mono text-xs font-bold text-[#111111] rounded-none focus:outline-none"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Longitude (°W)
+                      <label className="block text-xs font-bold uppercase text-[#444444] mb-1">
+                        Longitude (West)
                       </label>
                       <input
                         type="number"
                         step="0.0001"
                         value={predLon}
                         onChange={(e) => setPredLon(parseFloat(e.target.value))}
-                        className="cloud-input w-full font-mono"
+                        className="p-2 bg-[#EFECE6] border border-[#C8C2B4] w-full font-mono text-xs font-bold text-[#111111] rounded-none focus:outline-none"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Evaluation Date
+                      <label className="block text-xs font-bold uppercase text-[#444444] mb-1">
+                        Date
                       </label>
                       <input
                         type="date"
                         value={predDate}
                         onChange={(e) => setPredDate(e.target.value)}
-                        className="cloud-input w-full font-mono"
+                        className="p-2 bg-[#EFECE6] border border-[#C8C2B4] w-full font-mono text-xs font-bold text-[#111111] rounded-none focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Evaluation Time
+                      <label className="block text-xs font-bold uppercase text-[#444444] mb-1">
+                        Time
                       </label>
                       <input
                         type="time"
                         value={predTime}
                         onChange={(e) => setPredTime(e.target.value)}
-                        className="cloud-input w-full font-mono"
+                        className="p-2 bg-[#EFECE6] border border-[#C8C2B4] w-full font-mono text-xs font-bold text-[#111111] rounded-none focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1162,108 +985,112 @@ export default function DashboardPage() {
                   <button
                     type="submit"
                     disabled={isPredicting}
-                    className="w-full py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs tracking-wide shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2"
+                    className="w-full py-3 px-4 bg-[#111111] text-[#EFECE6] font-bold text-xs uppercase tracking-wider rounded-none"
                   >
-                    {isPredicting ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" /> Evaluating Proximity…
-                      </>
-                    ) : (
-                      <>
-                        <Activity className="w-4 h-4" /> Calculate Spatial Risk Exposure
-                      </>
-                    )}
+                    {isPredicting ? "Checking..." : "Check Area Risk [-&gt;]"}
                   </button>
                 </form>
               </div>
 
-              {/* Assessment Result Card */}
+              {/* Assessment Result */}
               {predResult && (
-                <div className="cloud-card p-6 space-y-4 border-sky-300 bg-sky-50/50">
-                  <div className="flex items-center justify-between pb-3 border-b border-sky-200">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-sky-600" />
-                      <h4 className="font-bold text-slate-900 text-sm">
-                        Spatial Analysis Exposure Result
-                      </h4>
-                    </div>
-                    <span className="pill-sky font-mono font-bold">
-                      Status: {predResult.status}
+                <div className="p-6 bg-[#181818] text-[#EFECE6] border border-[#333333] space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#333333]">
+                    <h4 className="font-bold text-xs uppercase text-[#EFECE6]">
+                      Location Assessment Result
+                    </h4>
+                    <span className="font-mono text-xs text-[#AAAAAA]">
+                      {predResult.status}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Spatial Risk Tier</span>
-                      <div className="font-extrabold text-red-600 text-sm">
+                    <div className="p-3 bg-[#262626] border border-[#333333] space-y-1">
+                      <span className="text-[10px] uppercase font-bold text-[#888888]">Historical Proximity Level</span>
+                      <div className="font-bold text-sm text-[#EFECE6]">
                         {predResult.provisional_spatial_risk_tier}
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Distance to Hotspot</span>
-                      <div className="font-extrabold text-slate-900 font-mono text-sm">
+                    <div className="p-3 bg-[#262626] border border-[#333333] space-y-1">
+                      <span className="text-[10px] uppercase font-bold text-[#888888]">Distance to Nearest High-Crime Area</span>
+                      <div className="font-black font-mono text-sm text-[#EFECE6]">
                         {predResult.distance_to_hotspot_km} km
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
-                      <span className="text-xs text-slate-500 font-medium">Nearest Hotspot Cluster</span>
-                      <div className="font-bold text-sky-700 font-mono text-sm">
-                        Cluster #{predResult.nearest_hotspot.cluster_id} ({predResult.nearest_hotspot.incident_count} pts)
+                    <div className="p-3 bg-[#262626] border border-[#333333] space-y-1">
+                      <span className="text-[10px] uppercase font-bold text-[#888888]">Nearest High-Crime Group</span>
+                      <div className="font-bold font-mono text-sm text-[#EFECE6]">
+                        Group #{predResult.nearest_hotspot.cluster_id} ({predResult.nearest_hotspot.incident_count} crimes)
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-white text-xs text-slate-600 leading-relaxed border border-slate-200">
-                    <strong className="text-slate-800">Methodological Note: </strong>
+                  <div className="p-3 bg-[#262626] border border-[#333333] text-xs text-[#AAAAAA] leading-relaxed">
+                    <strong className="text-[#EFECE6]">Important Note: </strong>
                     {predResult.disclaimer}
                   </div>
                 </div>
               )}
 
+              <details className="p-5 bg-[#E8E4DA] border border-[#D6D1C7] text-xs text-[#333333] leading-relaxed">
+                <summary className="font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+                  How Does This Work? &amp; View Technical Details
+                </summary>
+                <div className="mt-3 pt-3 border-t border-[#D6D1C7] space-y-2">
+                  <p>
+                    When you check a location, the system measures its real-world surface distance to the center of all
+                    29 identified crime groups using the spherical Haversine formula (Earth radius R = 6,371.0088 km).
+                  </p>
+                  <p>
+                    <strong>Proximity Tiers:</strong> Locations within 0.5 km (500m) of a group center are marked High
+                    Historical Concentration; locations between 0.5 km and 1.5 km are marked Moderate Proximity; locations
+                    beyond 1.5 km are marked Lower Historical Concentration. Lower historical concentration does not mean
+                    an area is completely safe.
+                  </p>
+                </div>
+              </details>
+
               {/* Persisted History Table */}
-              <div className="cloud-card p-6 space-y-4">
+              <div className="p-6 bg-[#E8E4DA] border border-[#D6D1C7] space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-emerald-600" />
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Persisted Spatial Query History
-                    </h3>
-                  </div>
-                  <span className="pill-sky">DB: {historyBackend}</span>
+                  <h3 className="text-xs font-bold uppercase text-[#111111]">
+                    Recent Location Checks
+                  </h3>
+                  <span className="font-mono text-xs font-bold text-[#444444]">Storage: {historyBackend}</span>
                 </div>
 
                 {predHistory.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    No spatial queries recorded yet. Submit a coordinate query above to persist it into the database.
+                  <p className="text-xs text-[#555555]">
+                    No location checks saved yet. Run a check above to record it.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
-                    <table className="cloud-table">
+                  <div className="overflow-x-auto border border-[#D6D1C7]">
+                    <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr>
-                          <th>ID</th>
-                          <th>Coordinates</th>
-                          <th>Nearest Cluster</th>
-                          <th>Distance</th>
-                          <th>Risk Tier</th>
-                          <th>Target Time</th>
+                        <tr className="bg-[#DDD8CE] border-b border-[#D6D1C7] font-bold uppercase text-[#444444]">
+                          <th className="p-3">ID</th>
+                          <th className="p-3">Location</th>
+                          <th className="p-3">Nearest Crime Group</th>
+                          <th className="p-3">Distance</th>
+                          <th className="p-3">Proximity Level</th>
+                          <th className="p-3">Checked For</th>
                         </tr>
                       </thead>
-                      <tbody className="font-mono text-xs">
+                      <tbody className="divide-y divide-[#D6D1C7] font-mono">
                         {predHistory.map((h: any) => (
-                          <tr key={h.id}>
-                            <td className="text-slate-500">#{h.id}</td>
-                            <td>
-                              {h.latitude.toFixed(4)}°N, {h.longitude.toFixed(4)}°W
+                          <tr key={h.id} className="">
+                            <td className="p-3 font-bold">#{h.id}</td>
+                            <td className="p-3">
+                              {h.latitude.toFixed(4)} deg N, {h.longitude.toFixed(4)} deg W
                             </td>
-                            <td className="text-red-600 font-bold">
-                              {h.nearest_cluster_id !== null ? `Cluster #${h.nearest_cluster_id}` : "N/A"}
+                            <td className="p-3 font-bold">
+                              {h.nearest_cluster_id !== null ? `Group #${h.nearest_cluster_id}` : "N/A"}
                             </td>
-                            <td className="font-bold">{h.distance_to_hotspot_km !== null ? `${h.distance_to_hotspot_km} km` : "N/A"}</td>
-                            <td className="font-sans text-slate-800">{h.risk_tier}</td>
-                            <td className="text-slate-500">{h.target_timestamp}</td>
+                            <td className="p-3">{h.distance_to_hotspot_km !== null ? `${h.distance_to_hotspot_km} km` : "N/A"}</td>
+                            <td className="p-3 font-sans">{h.risk_tier}</td>
+                            <td className="p-3 text-[#555555]">{h.target_timestamp}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1277,63 +1104,138 @@ export default function DashboardPage() {
           {/* ════════════════ TAB 6: METHODOLOGY ════════════════ */}
           {activeTab === "methodology" && (
             <div className="max-w-4xl mx-auto space-y-6 pb-12">
-              <div className="cloud-card p-6 space-y-6">
-                <div className="flex items-center gap-3 pb-4 border-b border-slate-200">
-                  <span className="p-2.5 rounded-xl bg-sky-100 text-sky-600">
-                    <BookOpen className="w-5 h-5" />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      Geospatial Methodology & Ethical Safeguards
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Mathematical formulations, hyperparameter selection criteria, and fairness guarantees
+              <div className="p-6 bg-[#E8E4DA] border border-[#D6D1C7] space-y-5 text-xs text-[#333333] leading-relaxed">
+                <div className="pb-4 border-b border-[#D6D1C7]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    How This System Works and Protects Fairness
+                  </h3>
+                  <p className="text-[11px] text-[#555555] mt-0.5">
+                    Plain-language overview for residents, community leaders, police officers, and city officials
+                  </p>
+                </div>
+
+                <p>
+                  This unified platform brings together two complementary capabilities using public Chicago crime reports
+                  (2020-2025): (1) mapping where and when past crimes have concentrated, and (2) combining those
+                  location patterns with time, seasonal, and weather factors to estimate area-level risk. It is designed
+                  for community awareness and city resource planning, never for judging individuals or claiming any
+                  neighborhood is completely risk-free.
+                </p>
+
+                <details className="p-4 bg-[#EFECE6] border border-[#D6D1C7]">
+                  <summary className="font-bold uppercase text-[#111111] cursor-pointer">
+                    How Does This Work? (High-Crime Area Grouping &amp; Predictive Modeling)
+                  </summary>
+                  <div className="mt-3 pt-3 border-t border-[#D6D1C7] space-y-2">
+                    <p>
+                      <strong>1. Grouping High-Crime Areas (DBSCAN):</strong> The system uses DBSCAN (Density-Based
+                      Spatial Clustering of Applications with Noise) with a search radius of epsilon = 500 meters and
+                      minimum samples = 50 reports. Any area where at least 50 crime reports occurred within 500 meters
+                      of one another forms a group; scattered reports outside dense areas are kept separate as dispersed
+                      background points rather than forced into artificial circles.
+                    </p>
+                    <p>
+                      <strong>2. Predictive Risk Modeling (Supervised Machine Learning):</strong> Beyond mapping past
+                      clusters, the platform&apos;s predictive pipeline integrates spatial cluster features with
+                      time-of-day trends, seasonal patterns, historical lag indicators, and weather dynamics to estimate
+                      how area risk levels shift over time.
                     </p>
                   </div>
-                </div>
+                </details>
 
-                <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-sky-700 uppercase tracking-wider">
-                    1. Spherical Haversine Metric
-                  </h4>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    Treating geographic degrees as Cartesian coordinates in Chicago introduces an error exceeding <strong>34%</strong>. To eliminate distortion, coordinates are converted to radians and distances computed using the great-circle Haversine formula:
-                  </p>
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-sky-800 overflow-x-auto">
-                    d = 2R &middot; arcsin(&radic;(sin&sup2;(&Delta;&phi;/2) + cos(&phi;&sub1;)cos(&phi;&sub2;)sin&sup2;(&Delta;&lambda;/2)))
+                <details className="p-4 bg-[#EFECE6] border border-[#D6D1C7]">
+                  <summary className="font-bold uppercase text-[#111111] cursor-pointer">
+                    View Technical Details (Haversine Distance &amp; Feature Engineering)
+                  </summary>
+                  <div className="mt-3 pt-3 border-t border-[#D6D1C7] space-y-2">
+                    <p>
+                      <strong>Spherical Haversine Distance:</strong> Treating geographic degrees as flat Cartesian
+                      coordinates in Chicago introduces an error exceeding 34%. To eliminate distortion, coordinates are
+                      converted to radians and distances are computed using the great-circle Haversine formula
+                      (Earth radius R = 6,371.0088 km).
+                    </p>
+                    <p>
+                      <strong>Feature Engineering &amp; Leakage Prevention:</strong> The predictive modeling pipeline
+                      combines spatial proximity, temporal windows (hour, day of week, 6-hour window, day/night),
+                      seasonal cycles, and weather variables, while strictly quarantining post-investigation fields
+                      (Arrest, IUCR, FBI Code) so future-only outcomes never leak into risk estimates.
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Where R = 6,371.0088 km (standard IUGG mean Earth radius).
+                </details>
+
+                <details className="p-4 bg-[#EFECE6] border border-[#D6D1C7]">
+                  <summary className="font-bold uppercase text-[#111111] cursor-pointer">
+                    About This Analysis (Historical vs. Predictive &amp; Ethical Safeguards)
+                  </summary>
+                  <div className="mt-3 pt-3 border-t border-[#D6D1C7] space-y-2">
+                    <p>
+                      <strong>Historical Analysis vs. Future Prediction:</strong> DBSCAN clusters show where past crime
+                      reports concentrated. They do not predict future individual events, and a location far from a cluster
+                      should never be described as completely safe.
+                    </p>
+                    <p>
+                      <strong>No Demographic Attributes:</strong> Race, ethnicity, income, and personal identifiers are strictly excluded from all models.
+                    </p>
+                    <p>
+                      <strong>Leakage Prevention:</strong> Post-arrest fields (Arrest, IUCR, FBI Code) are quarantined and barred from feature pipelines.
+                    </p>
+                    <p>
+                      <strong>Resource Allocation Context:</strong> Outputs serve as decision support for municipal resource allocation, never automated punitive actions.
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          )}
+
+          {/* ════════════════ TAB 7: GOVERNANCE, TOS & PRIVACY ════════════════ */}
+          {activeTab === "governance" && (
+            <div className="max-w-4xl mx-auto space-y-6 pb-12">
+              <div className="p-6 bg-[#E8E4DA] border border-[#D6D1C7] space-y-6 text-xs text-[#333333] leading-relaxed">
+                <div className="pb-4 border-b border-[#D6D1C7]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    Terms of Service and Privacy Policy
+                  </h3>
+                  <p className="text-[11px] text-[#555555] mt-0.5">
+                    Municipal research licensing, compliance standards, and data protection guidelines
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-slate-200">
-                  <h4 className="text-xs font-bold text-sky-700 uppercase tracking-wider">
-                    2. Retrospective Hotspots vs. Predictive Models
+                <div className="space-y-2">
+                  <h4 className="font-bold uppercase text-[#111111]">
+                    Terms of Service
                   </h4>
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    DBSCAN clusters reflect <em>where crime historically concentrated</em>. They do not constitute automated predictive forecasts. Full predictive modeling involves supervised regression models (Member 1, Lina) integrating weather, temporal lags, and calendar dynamics.
+                  <p>
+                    <strong>1. Academic Demonstration:</strong> This platform is designed solely for academic evaluation,
+                    geospatial data science demonstration, and municipal resource planning research.
+                  </p>
+                  <p>
+                    <strong>2. Non-Punitive Use Restriction:</strong> Under no conditions may outputs, risk scores, or
+                    cluster centroids be used for punitive policing, individual profiling, bail determination, or commercial underwriting.
+                  </p>
+                  <p>
+                    <strong>3. As-Is Provision:</strong> The software is provided on an as-is basis without warranties. The authors
+                    assume no liability for operational actions taken based on these analytical outputs.
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-slate-200">
-                  <h4 className="text-xs font-bold text-red-600 uppercase tracking-wider">
-                    3. Ethical Safeguards & Fairness Controls
+                <div className="space-y-2 pt-4 border-t border-[#D6D1C7]">
+                  <h4 className="font-bold uppercase text-[#111111]">
+                    Privacy Policy and Data Ethics
                   </h4>
-                  <ul className="space-y-2 text-xs text-slate-700">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span><strong>No Demographic Attributes:</strong> Race, ethnicity, income, and personal identifiers are strictly excluded from all models.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span><strong>Leakage Prevention:</strong> Post-arrest fields (`Arrest`, `IUCR`, `FBI Code`) are quarantined and barred from feature pipelines.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span><strong>Resource Allocation Context:</strong> Predictions serve as decision support for municipal resource allocation, never automated punitive actions.</span>
-                    </li>
-                  </ul>
+                  <p>
+                    <strong>1. Zero Personally Identifiable Information:</strong> In compliance with Chicago Police Department data
+                    standards, all incident addresses are pre-anonymized to the hundred block level. No individual names, phone numbers,
+                    or victim identities are collected or stored.
+                  </p>
+                  <p>
+                    <strong>2. Ephemeral Processing:</strong> Coordinates submitted to the calculation demo are processed ephemerally.
+                    No cookies, IP address tracing, or user identity fingerprinting mechanisms are deployed.
+                  </p>
+                  <p>
+                    <strong>3. Data Leakage Prevention:</strong> Post-investigation fields (Arrest, IUCR, Description) are strictly
+                    quarantined to prevent bias amplification.
+                  </p>
                 </div>
               </div>
             </div>

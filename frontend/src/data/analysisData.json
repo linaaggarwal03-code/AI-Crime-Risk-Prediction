@@ -1,7 +1,7 @@
 {
   "summary": {
     "project": "AI-Powered Urban Crime Risk & Hotspot Prediction System",
-    "author": "Aditi Verma (Member 2)",
+    "author": "Urban AI Project Team",
     "algorithm": "DBSCAN (Density-Based Spatial Clustering of Applications with Noise)",
     "distance_metric": "Haversine (spherical angular radians)",
     "earth_radius_km": 6371.0088,

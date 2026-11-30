@@ -152,18 +152,17 @@ export default function CrimeMap({
         }).addTo(map);
         dot.bindPopup(
           `<div style="font-family:sans-serif;font-size:12px;">
-            <strong>${pt.primary_type || "Incident"}</strong><br/>
-            Area: ${pt.community_area || "N/A"} | Cluster: ${pt.cluster_id === -1 ? "Noise" : "#" + pt.cluster_id}<br/>
-            <span style="color:#94a3b8">${pt.date || ""}</span>
+            <strong>${pt.primary_type || "Crime Report"}</strong><br/>
+            Neighborhood Area: ${pt.community_area || "N/A"} | Group: ${pt.cluster_id === -1 ? "Outside High-Crime Area" : "Group #" + pt.cluster_id}<br/>
+            <span style="color:#666666">${pt.date || ""}</span>
           </div>`
         );
         layersRef.current.push(dot);
       });
 
       const palette = [
-        "#f43f5e", "#3b82f6", "#10b981", "#f59e0b",
-        "#a855f7", "#06b6d4", "#f97316", "#6366f1",
-        "#ec4899", "#84cc16", "#14b8a6", "#8b5cf6"
+        "#B91C1C", "#1D4ED8", "#047857", "#B45309",
+        "#111111", "#475569", "#991B1B", "#1E40AF"
       ];
 
       const filteredClusters = filterClusterId !== null
@@ -188,7 +187,7 @@ export default function CrimeMap({
         const marker = L.circleMarker([c.centroid_latitude, c.centroid_longitude], {
           radius: Math.min(18, Math.max(7, Math.log(c.incident_count) * 2.2)),
           fillColor: color,
-          color: "#ffffff",
+          color: "#EFECE6",
           weight: 1.5,
           opacity: 0.9,
           fillOpacity: 0.8,
@@ -197,14 +196,14 @@ export default function CrimeMap({
         const popupContent = `
           <div style="font-family: sans-serif; font-size: 13px;">
             <div style="font-weight: bold; font-size: 14px; color: ${color}; margin-bottom: 4px;">
-              DBSCAN Hotspot Cluster #${c.cluster_id}
+              Identified Crime Group #${c.cluster_id}
             </div>
-            <div><strong>Incident Count:</strong> ${c.incident_count.toLocaleString()} (${c.percentage_of_total}%)</div>
-            <div><strong>Primary Crime:</strong> ${c.primary_crime_type}</div>
-            <div><strong>Community Area:</strong> Area ${c.dominant_community_area}</div>
-            <div><strong>Coordinates:</strong> ${c.centroid_latitude.toFixed(4)}°N, ${c.centroid_longitude.toFixed(4)}°W</div>
-            <div style="font-size: 11px; color: #94a3b8; margin-top: 6px;">
-              Density Envelope: [${c.min_latitude.toFixed(3)}, ${c.min_longitude.toFixed(3)}] to [${c.max_latitude.toFixed(3)}, ${c.max_longitude.toFixed(3)}]
+            <div><strong>Total Crimes:</strong> ${c.incident_count.toLocaleString()} (${c.percentage_of_total}%)</div>
+            <div><strong>Most Common Crime:</strong> ${c.primary_crime_type}</div>
+            <div><strong>Neighborhood Area:</strong> Area ${c.dominant_community_area}</div>
+            <div><strong>Center Location:</strong> ${c.centroid_latitude.toFixed(4)}°N, ${c.centroid_longitude.toFixed(4)}°W</div>
+            <div style="font-size: 11px; color: #555555; margin-top: 6px;">
+              Area Boundary: [${c.min_latitude.toFixed(3)}, ${c.min_longitude.toFixed(3)}] to [${c.max_latitude.toFixed(3)}, ${c.max_longitude.toFixed(3)}]
             </div>
           </div>
         `;
@@ -224,18 +223,18 @@ export default function CrimeMap({
   }, [clusters, incidents, filterClusterId, showNoise, onSelectCluster, mapLoaded]);
 
   return (
-    <div className="relative w-full h-full min-h-[500px] rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+    <div className="relative w-full h-full min-h-[500px] rounded-none overflow-hidden border border-[#111111]">
       <div ref={mapContainerRef} className="w-full h-full min-h-[500px]" />
 
       {/* Dark / Light Mode Map Toggle */}
-      <div className="absolute top-3 right-3 z-[400] flex items-center bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-lg p-1 shadow-lg text-xs">
+      <div className="absolute top-3 right-3 z-[400] flex items-center bg-[#EFECE6] border border-[#111111] rounded-none p-1 text-xs">
         <button
           type="button"
           onClick={() => setMapTheme("dark")}
-          className={`px-2.5 py-1 rounded-md font-medium transition ${
+          className={`px-2.5 py-1 rounded-none font-bold uppercase tracking-wider ${
             mapTheme === "dark"
-              ? "bg-indigo-600 text-white shadow"
-              : "text-slate-300 hover:text-white"
+              ? "bg-[#111111] text-[#EFECE6]"
+              : "text-[#111111]"
           }`}
         >
           Dark Map
@@ -243,10 +242,10 @@ export default function CrimeMap({
         <button
           type="button"
           onClick={() => setMapTheme("light")}
-          className={`px-2.5 py-1 rounded-md font-medium transition ${
+          className={`px-2.5 py-1 rounded-none font-bold uppercase tracking-wider ${
             mapTheme === "light"
-              ? "bg-amber-500 text-slate-950 shadow font-semibold"
-              : "text-slate-300 hover:text-white"
+              ? "bg-[#111111] text-[#EFECE6]"
+              : "text-[#111111]"
           }`}
         >
           Light Map
@@ -254,19 +253,19 @@ export default function CrimeMap({
       </div>
 
       {!mapLoaded && (
-        <div className="absolute inset-0 bg-slate-900/80 flex items-center justify-center text-slate-400">
-          Loading interactive spatial layers...
+        <div className="absolute inset-0 bg-[#E6E2D8] flex items-center justify-center text-[#111111] font-mono text-xs uppercase tracking-wider">
+          Loading interactive crime map...
         </div>
       )}
-      <div className="absolute bottom-4 right-4 z-[400] bg-slate-900/90 backdrop-blur-md border border-slate-700/60 text-slate-200 px-3 py-2 rounded-lg text-xs shadow-lg pointer-events-none space-y-1">
+      <div className="absolute bottom-4 right-4 z-[400] bg-[#EFECE6] border border-[#111111] text-[#111111] px-3 py-2 rounded-none text-xs pointer-events-none space-y-1">
         <div>
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-2"></span>
-          Hotspot Centroid Radius &prop; Incident Frequency
+          <span className="inline-block w-2.5 h-2.5 bg-[#B91C1C] mr-2"></span>
+          Hotspot Coverage Radius (larger circle = more past crimes)
         </div>
         {incidents.length > 0 && (
           <div>
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 mr-2"></span>
-            Filtered Incident Sample ({incidents.length.toLocaleString()} pts)
+            <span className="inline-block w-2.5 h-2.5 bg-[#1D4ED8] mr-2"></span>
+            Sampled Crime Reports ({incidents.length.toLocaleString()} shown)
           </div>
         )}
       </div>
